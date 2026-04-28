@@ -40,13 +40,46 @@
       gap: 1.5rem;
       margin-top: 1rem;
     }
+    .buy {
+      display: inline-block;
+      margin-bottom: 2rem;
+      padding: 0.75rem 1.5rem;
+      border: 1px solid #fff;
+      border-radius: 6px;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 400;
+      text-decoration: none;
+      transition: background 0.2s, color 0.2s;
+    }
+    .buy:hover {
+      background: #fff;
+      color: #0a0a0a;
+    }
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: #666;
+      font-size: 0.9rem;
+      width: 22rem;
+      max-width: 80vw;
+    }
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #333;
+    }
   </style>
 </head>
 <body>
   <h1>s.box</h1>
-  <a href="mailto:contact@kualta.dev">contact@kualta.dev</a>
+  <a class="buy" href="https://opensea.io/item/optimism/0xbb7b805b257d7c76ca9435b3ffe780355e4c4b17/101867852719712341341255359743475574146365817789793507301017641236300063303059">Buy this domain now</a>
+  <div class="divider">or contact me</div>
   <div class="socials">
-    <a href="https://x.com/kualts">x</a>
+    <a href="mailto:contact@kualta.dev">email</a>
     <a href="http://discord.com/users/732569277550428180">discord</a>
     <a href="https://github.com/kualta">github</a>
   </div>
