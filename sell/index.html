@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sell s.box</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { max-width: 34rem; margin: 15vh auto; padding: 0 1.25rem; font: 1.0625rem/1.5 system-ui, sans-serif; }
+    h1 { font-weight: 500; }
+    button { min-height: 3rem; margin: 0 0.5rem 0.5rem 0; padding: 0 1.25rem; font: inherit; }
+  </style>
+</head>
+<body>
+  <h1>Sell s.box on s.box</h1>
+  <p id="terms"></p>
+  <p>Your wallet asks for up to two things: a one-time approval for OpenSea’s transfer contract (a small network fee, and OpenSea needs the same one), then a free signature.</p>
+  <div id="wallets">Looking for a wallet…</div>
+  <p id="status" role="status"></p>
+  <script type="module">
+    const status = document.getElementById("status");
+    const walletList = document.getElementById("wallets");
+    const { typedData, seller, registry, conduit, eth, endTime } = await (await fetch("/order")).json();
+    const until = new Date(endTime * 1000).toLocaleDateString("en-US", { dateStyle: "long" });
+    document.getElementById("terms").textContent =
+      `Anyone can buy s.box for ${eth} ETH until ${until}. All of it goes to ${seller}.`;
+
+    const word = (hex) => hex.slice(2).toLowerCase().padStart(64, "0");
+    const wallets = new Map();
+    window.addEventListener("eip6963:announceProvider", ({ detail }) => {
+      wallets.set(detail.info.uuid, detail);
+      showWallets();
+    });
+    window.dispatchEvent(new Event("eip6963:requestAnnounce"));
+    setTimeout(() => {
+      if (wallets.size > 0) return;
+      if (window.ethereum) wallets.set("", { info: { name: "your wallet" }, provider: window.ethereum });
+      showWallets();
+    }, 500);
+
+    function showWallets() {
+      if (wallets.size === 0) walletList.textContent = "No wallet found. Open this page in the browser that has yours.";
+      else walletList.replaceChildren(...[...wallets.values()].map(walletButton));
+    }
+
+    function walletButton({ info, provider }) {
+      const button = document.createElement("button");
+      button.textContent = `Sign with ${info.name}`;
+      button.addEventListener("click", () => {
+        sign((method, params = []) => provider.request({ method, params })).catch((error) => {
+          status.textContent = error.message;
+        });
+      });
+      return button;
+    }
+
+    async function sign(request) {
+      const accounts = await request("eth_requestAccounts");
+      const account = accounts.find((candidate) => candidate.toLowerCase() === seller.toLowerCase());
+      if (!account) throw new Error(`Connect the wallet that holds s.box: ${seller}`);
+      if (Number(await request("eth_chainId")) !== 1) {
+        await request("wallet_switchEthereumChain", [{ chainId: "0x1" }]);
+      }
+
+      // isApprovedForAll(address,address), then setApprovalForAll(address,bool)
+      const isApproved = { to: registry, data: `0xe985e9c5${word(seller)}${word(conduit)}` };
+      if (BigInt(await request("eth_call", [isApproved, "latest"])) === 0n) {
+        status.textContent = "Confirm the approval in your wallet.";
+        const approve = { from: account, to: registry, data: `0xa22cb465${word(conduit)}${word("0x1")}` };
+        await request("eth_sendTransaction", [approve]);
+        status.textContent = "Waiting for the approval to confirm…";
+        while (BigInt(await request("eth_call", [isApproved, "latest"])) === 0n) {
+          await new Promise((resolve) => setTimeout(resolve, 3000));
+        }
+      }
+
+      status.textContent = `Sign the ${eth} ETH sale in your wallet.`;
+      const signature = await request("eth_signTypedData_v4", [account, JSON.stringify(typedData)]);
+      const response = await fetch("/signature", { method: "POST", body: signature });
+      if (!response.ok) throw new Error((await response.json()).message);
+      status.textContent = "Signed. You can close this page.";
+    }
+  </script>
+</body>
+</html>

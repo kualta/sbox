@@ -1,87 +1,105 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>s.box</title>
+  <title>s.box is for sale</title>
+  <meta name="description" content="s.box is a one-letter .box domain: a website, an email address and an Ethereum name in one. Buy it with your wallet or on OpenSea.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="s.box is for sale">
+  <meta property="og:description" content="A one-letter .box domain: a website, an email address and an Ethereum name in one.">
+  <meta property="og:url" content="https://s.box">
+  <meta property="og:image" content="https://s.box/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://s.box">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@300;400&display=swap" rel="stylesheet">
-  <style>
-    body {
-      margin: 0;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: #0a0a0a;
-      font-family: 'Zilla Slab', serif;
-    }
-    h1 {
-      color: #fff;
-      font-size: 4rem;
-      font-weight: 300;
-      letter-spacing: -0.02em;
-      margin: 0 0 1rem 0;
-    }
-    a {
-      color: #666;
-      font-size: 1rem;
-      font-weight: 400;
-      text-decoration: none;
-      transition: color 0.2s;
-    }
-    a:hover {
-      color: #fff;
-    }
-    .socials {
-      display: flex;
-      gap: 1.5rem;
-      margin-top: 1rem;
-    }
-    .buy {
-      display: inline-block;
-      margin-bottom: 2rem;
-      padding: 0.75rem 1.5rem;
-      border: 1px solid #fff;
-      border-radius: 6px;
-      color: #fff;
-      font-size: 1rem;
-      font-weight: 400;
-      text-decoration: none;
-      transition: background 0.2s, color 0.2s;
-    }
-    .buy:hover {
-      background: #fff;
-      color: #0a0a0a;
-    }
-    .divider {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      color: #666;
-      font-size: 0.9rem;
-      width: 22rem;
-      max-width: 80vw;
-    }
-    .divider::before,
-    .divider::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: #333;
-    }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="order.js"></script>
+  <script src="buy.js" type="module"></script>
 </head>
 <body>
-  <h1>s.box</h1>
-  <a class="buy" href="https://opensea.io/item/ethereum/0x3a20809942ef07aff0650e5431ce1211c66557f6/43717510895699200427377027422182047618079207517683553472347958620766327688623">Buy this domain now</a>
-  <div class="divider">or contact me</div>
-  <div class="socials">
-    <a href="mailto:contact@kualta.dev">email</a>
-    <a href="http://discord.com/users/732569277550428180">discord</a>
-    <a href="https://github.com/kualta">github</a>
-  </div>
+  <main>
+    <header>
+      <h1>s.box</h1>
+      <p>This one-letter domain is for sale.</p>
+    </header>
+
+    <section class="offer" aria-label="Buy s.box">
+      <div class="price">
+        <data id="eth" value="15">15 ETH</data>
+        <span id="usd"></span>
+      </div>
+      <div class="actions">
+        <button id="buy" type="button">Buy with your wallet</button>
+        <a id="opensea" href="https://opensea.io/item/ethereum/0x3a20809942ef07aff0650e5431ce1211c66557f6/43717510895699200427377027422182047618079207517683553472347958620766327688623">Buy on OpenSea</a>
+      </div>
+      <p id="status" role="status">You pay and receive s.box in the same transaction.</p>
+      <div id="wallets" hidden></div>
+    </section>
+    <script>
+      // Offer the on-site purchase only while the signed order is current and matches the price above.
+      document.body.classList.toggle(
+        "can-buy",
+        window.saleOrder?.eth === document.getElementById("eth").value &&
+          window.saleOrder.expires * 1000 > Date.now(),
+      );
+    </script>
+
+    <ul class="uses" aria-label="What s.box works as">
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+        <b>https://s.box</b>
+        <span>Your website, in any browser</span>
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        <b>you@s.box</b>
+        <span>Your email address</span>
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+        <b>s.box</b>
+        <span>Your Ethereum name, in place of a 42-character address</span>
+      </li>
+    </ul>
+
+    <section class="faq">
+      <h2>How .box domains work</h2>
+      <details open>
+        <summary>What is a .box domain?</summary>
+        <p>It is an internet domain and an Ethereum name in one. .box is an ICANN-approved ending like .com, so s.box opens in every browser. It is also an ENS name, so people can send crypto to s.box.</p>
+      </details>
+      <details>
+        <summary>What do I get?</summary>
+        <p>An NFT on Ethereum. The wallet that holds it controls s.box: its website, email, DNS records and ENS profile. You can sell it or move it to another wallet at any time. <a href="https://etherscan.io/nft/0x3a20809942ef07aff0650e5431ce1211c66557f6/43717510895699200427377027422182047618079207517683553472347958620766327688623">See it on Etherscan</a></p>
+      </details>
+      <details>
+        <summary>Is it safe to buy here?</summary>
+        <p>The sale runs on <a href="https://etherscan.io/address/0x0000000000000068F116a894984e2DB1123eB395">Seaport</a>, the exchange contract OpenSea uses. One transaction pays the seller and moves s.box to your wallet. If either half can’t happen, neither does, and you lose only the network fee.</p>
+      </details>
+      <details>
+        <summary>What do I do after buying?</summary>
+        <p>Connect the same wallet at <a href="https://my.box">my.box</a>, where .box names are managed. Add your contact details to turn on DNS, then point s.box at your website and email provider.</p>
+      </details>
+      <details>
+        <summary>What does it cost to keep?</summary>
+        <p>The name renews for $50 a year at my.box, by card or crypto. One-letter names cost the same as any other. <span id="paid-through"></span></p>
+      </details>
+      <details>
+        <summary>What do I need before I buy?</summary>
+        <p>An Ethereum wallet, such as MetaMask or Coinbase Wallet, holding 15 ETH and a little more for the network fee. If you’d like help setting one up, contact me.</p>
+      </details>
+    </section>
+
+    <footer>
+      <span>Questions? Contact me</span>
+      <a href="mailto:contact@kualta.dev?subject=s.box">Email</a>
+      <a href="https://discord.com/users/732569277550428180">Discord</a>
+      <a href="https://github.com/kualta">GitHub</a>
+    </footer>
+  </main>
 </body>
 </html>
